@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+
+data/db.json
+data/admin-password.txt
+data/*.bak
+
+verification-*.png
+skin-*-check*.png

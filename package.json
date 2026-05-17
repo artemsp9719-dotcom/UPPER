@@ -1,0 +1,12 @@
+{
+  "name": "upper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local virtual-currency UPPER skin upgrader prototype.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

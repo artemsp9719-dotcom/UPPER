@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UPPER</title>
+    <link rel="stylesheet" href="/styles.css?v=14" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="rail" aria-label="Навигация">
+        <div class="rail-mark">⌃</div>
+        <button class="rail-button active" data-tab="upgrader" title="Апгрейдер">▦</button>
+        <button class="rail-button" data-tab="shop" title="Магазин">≋</button>
+        <button class="rail-button" data-tab="profile" title="Профиль">◎</button>
+        <button class="rail-button" data-tab="history" title="История">◷</button>
+        <button class="rail-button admin-only" data-tab="admin" title="Админка">⚙</button>
+        <button class="rail-button rail-exit logout-trigger" title="Выйти">↪</button>
+      </aside>
+
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-chevron">⌃</span>
+          <strong>UPPER</strong>
+        </div>
+        <div class="server-pill">
+          <span>Онлайн</span>
+          <b id="onlineCount">1 701</b>
+        </div>
+        <div class="server-pill wide">
+          <span>Серверный банк</span>
+          <b id="serverBank">98 744 509</b>
+        </div>
+        <div class="mode-pill">Майский апгрейд</div>
+        <div class="topbar-spacer"></div>
+        <div class="icon-pill">◉</div>
+        <div class="balance-pill">
+          <span id="topBalance">0 ₽</span>
+        </div>
+        <button class="topup-button" id="topUpButton" type="button">Пополнить</button>
+        <button class="logout-button logout-trigger" type="button">Выйти</button>
+        <div class="user-pill" id="userPill">guest</div>
+      </header>
+
+      <main class="layout">
+        <section class="left-panel">
+          <div class="panel-title">
+            <span>Мои скины</span>
+            <button class="ghost-icon" id="refreshButton" title="Обновить">↻</button>
+          </div>
+          <div class="stat-list">
+            <div><span>Оценка скинов:</span><b id="inventoryValue">0 ₽</b></div>
+            <div><span>Сервер считает:</span><b>95%</b></div>
+            <div><span>Гройный идент:</span><b id="edgeStat">5%</b></div>
+          </div>
+          <div class="side-grid" id="sideInventory"></div>
+        </section>
+
+        <section class="workspace">
+          <div class="workspace-brand">
+            <span>⌃</span>
+            <b>UPPER</b>
+          </div>
+
+          <section class="upgrade-stage" data-view="upgrader">
+            <div class="selector-card" id="sourceSlot">
+              <div class="selector-caption">Выберите ваш скин</div>
+              <div class="selector-sub">Предмет будет списан при попытке</div>
+              <div class="empty-weapon">Нет предмета</div>
+            </div>
+
+            <div class="chance-column">
+              <div class="upgrade-wheel" id="upgradeWheel" style="--chance: 0; --indicator-rotation: 0deg">
+                <div class="wheel-success-arc"></div>
+                <div class="wheel-teeth"></div>
+                <div class="wheel-label top">100%</div>
+                <div class="wheel-label left">50%</div>
+                <div class="wheel-label right">50%</div>
+                <div class="wheel-label bottom">0%</div>
+                <div class="wheel-spinner" id="wheelSpinner">
+                  <div class="wheel-pointer"></div>
+                </div>
+                <div class="wheel-center">
+                  <strong id="chanceText">0.00%</strong>
+                  <span>средний шанс</span>
+                </div>
+              </div>
+              <button class="primary-action" id="upgradeButton">Прокачать</button>
+              <div class="speed-toggle" aria-label="Скорость вращения">
+                <button class="speed-button active" data-speed="fast" type="button">Быстро</button>
+                <button class="speed-button" data-speed="slow" type="button">Медленно</button>
+              </div>
+              <div class="quick-row" id="quickRow"></div>
+            </div>
+
+            <div class="selector-card" id="targetSlot">
+              <div class="selector-caption">Выберите скин для апгрейда</div>
+              <div class="selector-sub">Цель должна быть дороже</div>
+              <div class="empty-weapon">Нет цели</div>
+            </div>
+          </section>
+
+          <section class="bottom-dock">
+            <div class="dock-tabs">
+              <button class="dock-tab active" data-tab="upgrader">Мои скины</button>
+              <button class="dock-tab" data-tab="shop">Магазин</button>
+              <button class="dock-tab" data-tab="profile">Профиль</button>
+              <button class="dock-tab" data-tab="history">История</button>
+              <button class="dock-tab admin-only" data-tab="admin">Админка</button>
+              <div class="dock-spacer"></div>
+              <input class="search-input" id="skinSearch" type="search" placeholder="Поиск" />
+            </div>
+
+            <div class="dock-view active" id="inventoryView">
+              <div class="inventory-tools">
+                <span id="selectionSummary">Выбрано: 0</span>
+                <button class="mini-action" id="sellSelectedButton" type="button">Продать выбранные</button>
+                <button class="mini-action" id="sellAllButton" type="button">Продать всё</button>
+                <button class="mini-action muted-action" id="clearSelectionButton" type="button">Снять выбор</button>
+              </div>
+              <div class="card-grid compact" id="inventoryGrid"></div>
+            </div>
+
+            <div class="dock-view" id="shopView">
+              <div class="shop-filters">
+                <select id="shopCategoryFilter">
+                  <option value="">Все типы</option>
+                </select>
+                <select id="shopRarityFilter">
+                  <option value="">Все редкости</option>
+                </select>
+                <input id="shopMinPrice" type="number" min="0" placeholder="Цена от" />
+                <input id="shopMaxPrice" type="number" min="0" placeholder="Цена до" />
+                <label class="check-filter">
+                  <input id="shopAffordableOnly" type="checkbox" />
+                  По балансу
+                </label>
+                <button class="mini-action muted-action" id="resetShopFilters" type="button">Сброс</button>
+              </div>
+              <div class="card-grid" id="shopGrid"></div>
+            </div>
+
+            <div class="dock-view" id="profileView"></div>
+
+            <div class="dock-view" id="historyView">
+              <div class="history-columns">
+                <section>
+                  <h3>Моя история</h3>
+                  <div class="history-list" id="historyList"></div>
+                </section>
+                <section>
+                  <h3>Все апгрейды</h3>
+                  <div class="history-list" id="globalHistoryList"></div>
+                </section>
+              </div>
+            </div>
+
+            <div class="dock-view" id="adminView">
+              <div class="admin-layout">
+                <form class="admin-card" id="configForm">
+                  <h3>Экономика</h3>
+                  <label>Стартовый баланс
+                    <input name="startBalance" type="number" min="0" step="1" />
+                  </label>
+                  <label>House edge, %
+                    <input name="houseEdge" type="number" min="0" max="30" step="0.1" />
+                  </label>
+                  <button class="mini-action" type="submit">Сохранить</button>
+                </form>
+                <form class="admin-card" id="userForm">
+                  <h3>Пользователи</h3>
+                  <select name="userId"></select>
+                  <label>Баланс
+                    <input name="balance" type="number" min="0" step="1" />
+                  </label>
+                  <label>Роль
+                    <select name="role">
+                      <option value="player">player</option>
+                      <option value="admin">admin</option>
+                    </select>
+                  </label>
+                  <button class="mini-action" type="submit">Обновить</button>
+                </form>
+                <form class="admin-card tweak-editor" id="tweakForm">
+                  <h3>Подкрутка</h3>
+                  <select name="userId"></select>
+                  <label>Режим
+                    <select name="mode">
+                      <option value="force_win">Следующий апгрейд в плюс</option>
+                      <option value="force_loss">Следующий апгрейд в минус</option>
+                      <option value="chance_override">Фиксированный шанс</option>
+                    </select>
+                  </label>
+                  <label>Шанс для режима, %
+                    <input name="chance" type="number" min="0" max="95" step="0.1" value="95" />
+                  </label>
+                  <label>Срабатываний
+                    <input name="uses" type="number" min="1" max="50" step="1" value="1" />
+                  </label>
+                  <label>Заметка
+                    <input name="note" maxlength="120" placeholder="тест, бонус, компенсация" />
+                  </label>
+                  <div class="admin-actions">
+                    <button class="mini-action" type="submit">Сохранить</button>
+                    <button class="mini-action muted-action" type="button" id="tweakClearButton">Снять</button>
+                  </div>
+                  <p class="admin-note" id="tweakStatus">Нет активной подкрутки</p>
+                </form>
+                <form class="admin-card skin-editor" id="skinForm">
+                  <h3>Скины</h3>
+                  <select name="id"></select>
+                  <label>Название
+                    <input name="name" />
+                  </label>
+                  <label>Цена
+                    <input name="price" type="number" min="1" step="1" />
+                  </label>
+                  <label>Редкость
+                    <input name="rarity" />
+                  </label>
+                  <label>Категория
+                    <input name="category" />
+                  </label>
+                  <label>Активен
+                    <select name="active">
+                      <option value="true">Да</option>
+                      <option value="false">Нет</option>
+                    </select>
+                  </label>
+                  <button class="mini-action" type="submit">Сохранить скин</button>
+                </form>
+                <form class="admin-card" id="promoForm">
+                  <h3>Промокоды</h3>
+                  <label>Код
+                    <input name="code" />
+                  </label>
+                  <label>Тип награды
+                    <select name="rewardType">
+                      <option value="balance">Баланс</option>
+                      <option value="skin">Скин</option>
+                    </select>
+                  </label>
+                  <label>Сумма
+                    <input name="amount" type="number" min="0" step="1" />
+                  </label>
+                  <label>Скин
+                    <select name="skinId"></select>
+                  </label>
+                  <label>Лимит
+                    <input name="maxUses" type="number" min="1" step="1" value="10" />
+                  </label>
+                  <button class="mini-action" type="submit">Сохранить код</button>
+                </form>
+              </div>
+              <div class="admin-table" id="adminTable"></div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="quick-settings-modal hidden" id="quickSettingsModal">
+      <div class="quick-settings-card">
+        <div class="quick-settings-head">
+          <h2>⚙ Настройки</h2>
+          <button class="quick-settings-close" id="quickSettingsClose" type="button" title="Закрыть">×</button>
+        </div>
+        <form id="quickSettingsForm">
+          <div class="quick-settings-top">
+            <h3>Быстрый подбор</h3>
+            <button class="ghost-link" id="quickDefaultsButton" type="button">По умолчанию</button>
+          </div>
+          <div class="quick-settings-grid">
+            <section class="quick-settings-block">
+              <span>Кнопки по коэффициенту</span>
+              <div class="preset-inputs">
+                <label>x<input name="multiplier0" type="number" min="1.01" max="100" step="0.01" /></label>
+                <label>x<input name="multiplier1" type="number" min="1.01" max="100" step="0.01" /></label>
+                <label>x<input name="multiplier2" type="number" min="1.01" max="100" step="0.01" /></label>
+              </div>
+            </section>
+            <section class="quick-settings-block">
+              <span>Кнопки по проценту</span>
+              <div class="preset-inputs">
+                <label>%<input name="percent0" type="number" min="0.1" max="95" step="0.1" /></label>
+                <label>%<input name="percent1" type="number" min="0.1" max="95" step="0.1" /></label>
+                <label>%<input name="percent2" type="number" min="0.1" max="95" step="0.1" /></label>
+              </div>
+            </section>
+          </div>
+          <div class="quick-settings-actions">
+            <button class="secondary-action" id="quickSettingsCancel" type="button">Отмена</button>
+            <button class="primary-action" type="submit">Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="auth-modal" id="authModal">
+      <div class="auth-card">
+        <div class="brand auth-brand">
+          <span class="brand-chevron">⌃</span>
+          <strong>UPPER</strong>
+        </div>
+        <h1>Войти через Steam</h1>
+        <p>Игровой аккаунт создается через Steam. SteamID хранится только на сервере и не показывается на сайте.</p>
+        <a class="steam-login-button" href="/api/auth/steam">
+          <span>Steam</span>
+          Войти через Steam
+        </a>
+        <details class="admin-login">
+          <summary>Вход администратора</summary>
+          <form id="authForm">
+            <label>Логин
+              <input name="username" autocomplete="username" />
+            </label>
+            <label>Пароль
+              <input name="password" type="password" autocomplete="current-password" />
+            </label>
+            <div class="auth-actions">
+              <button class="primary-action" type="submit" data-auth="login">Войти</button>
+            </div>
+          </form>
+        </details>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <script src="/app.js?v=21" defer></script>
+  </body>
+</html>
