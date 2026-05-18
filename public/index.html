@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>UPPER</title>
-    <link rel="stylesheet" href="/styles.css?v=14" />
+    <link rel="stylesheet" href="/styles.css?v=16" />
   </head>
   <body>
     <div class="app-shell">
@@ -86,6 +86,14 @@
                 </div>
               </div>
               <button class="primary-action" id="upgradeButton">Прокачать</button>
+              <div class="mobile-balance-strip">
+                <div>
+                  <span>Сумма баланса:</span>
+                  <b>0.00 ⌃</b>
+                  <small>(max 0.00)</small>
+                </div>
+                <input type="range" min="0" max="100" value="0" aria-label="Сумма баланса" disabled />
+              </div>
               <div class="speed-toggle" aria-label="Скорость вращения">
                 <button class="speed-button active" data-speed="fast" type="button">Быстро</button>
                 <button class="speed-button" data-speed="slow" type="button">Медленно</button>
@@ -326,6 +334,6 @@
     </div>
 
     <div class="toast" id="toast"></div>
-    <script src="/app.js?v=21" defer></script>
+    <script src="/app.js?v=22" defer></script>
   </body>
 </html>

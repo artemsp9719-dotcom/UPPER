@@ -1,7 +1,7 @@
-const QUICK_SETTINGS_KEY = "upperQuickSettings";
+const QUICK_SETTINGS_KEY = "upperQuickSettingsV2";
 const DEFAULT_QUICK_SETTINGS = {
-  multipliers: [2, 4, 10],
-  percents: [35, 55, 67]
+  multipliers: [2, 4, 8],
+  percents: [35, 50, 75]
 };
 
 const state = {
